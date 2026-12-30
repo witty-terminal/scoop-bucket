@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install jsonschema
+        run: python -m pip install --upgrade pip jsonschema
+
+      - name: Validate bucket/witty.json
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          import urllib.request
+          from jsonschema import Draft7Validator
+
+          with open("bucket/witty.json", "r", encoding="utf-8") as f:
+              manifest = json.load(f)
+
+          required_fields = [
+              "version",
+              "description",
+              "homepage",
+              "license",
+              "architecture",
+              "extract_dir",
+              "bin",
+              "checkver",
+              "autoupdate",
+          ]
+          missing = [k for k in required_fields if k not in manifest]
+          assert not missing, f"Missing required fields: {missing}"
+
+          assert manifest["license"] == "MIT", f"Unexpected license: {manifest['license']}"
+          assert manifest["extract_dir"] == "witty", f"Unexpected extract_dir: {manifest['extract_dir']}"
+          assert manifest["bin"] == r"bin\witty.exe", f"Unexpected bin: {manifest['bin']}"
+
+          for arch in ("64bit", "arm64"):
+              entry = manifest["architecture"].get(arch)
+              assert entry, f"Missing architecture.{arch}"
+              assert entry["url"].startswith(
+                  f"https://github.com/witty-terminal/witty/releases/download/{manifest['version']}/"
+              ), f"Unexpected url for {arch}: {entry['url']}"
+              assert re.fullmatch(r"[0-9A-Fa-f]{64}", entry["hash"]), (
+                  f"Invalid SHA256 hash for {arch}: {entry['hash']}"
+              )
+
+          schema_url = "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json"
+          with urllib.request.urlopen(schema_url, timeout=30) as resp:
+              schema = json.loads(resp.read().decode("utf-8"))
+
+          errors = sorted(Draft7Validator(schema).iter_errors(manifest), key=lambda e: list(e.path))
+          assert not errors, "Schema errors:\n" + "\n".join(
+              f"  {list(e.path)}: {e.message}" for e in errors
+          )
+          print(f"Validated bucket/witty.json v{manifest['version']} (0 schema errors)")
+          PY
