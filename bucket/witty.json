@@ -1,20 +1,20 @@
 {
-  "version": "0.0.16",
+  "version": "0.0.17",
   "description": "Fast, native, cross-platform terminal emulator built in V.",
   "homepage": "https://github.com/witty-terminal/witty",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/witty-terminal/witty/releases/download/0.0.16/witty-windows-x86_64.zip",
-      "hash": "8E53874D9E737F2A8E57E99F78A7C585A68AF8062CC62EB9C1ECA37A5AE3A9D5"
+      "url": "https://github.com/witty-terminal/witty/releases/download/0.0.17/witty-windows-x86_64.zip",
+      "hash": "31DD4E24363EFCC3F2FFB4D726C820FD766C8A02493B010146E28E2C15881AFF"
     },
     "arm64": {
-      "url": "https://github.com/witty-terminal/witty/releases/download/0.0.16/witty-windows-aarch64.zip",
-      "hash": "6101223ED39162A90DF3EE570AB34981823302F6F1B80A49C0332F059AC464F5"
+      "url": "https://github.com/witty-terminal/witty/releases/download/0.0.17/witty-windows-aarch64.zip",
+      "hash": "3376B8CD9F7A70F3F2AF29E00FF859D72A9FF09495158FCC2BCAF1CEA4F9AF3F"
     }
   },
   "extract_dir": "witty",
-  "bin": "bin\\witty.exe",
+  "bin": "bin\\witty.com",
   "checkver": {
     "github": "https://github.com/witty-terminal/witty"
   },

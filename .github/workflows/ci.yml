@@ -48,7 +48,7 @@ jobs:
 
           assert manifest["license"] == "MIT", f"Unexpected license: {manifest['license']}"
           assert manifest["extract_dir"] == "witty", f"Unexpected extract_dir: {manifest['extract_dir']}"
-          assert manifest["bin"] == r"bin\witty.exe", f"Unexpected bin: {manifest['bin']}"
+          assert manifest["bin"] == r"bin\witty.com", f"Unexpected bin: {manifest['bin']}"
 
           for arch in ("64bit", "arm64"):
               entry = manifest["architecture"].get(arch)
